@@ -127,13 +127,13 @@ async function login() {
 	try {
 		capabilitiesResponse = await getCapabilities(serverUrl.value)
 	} catch {
-		return setError(t('talk_desktop', 'Nextcloud server not found'))
+		return setError(t('talk_desktop', 'NX3 server not found'))
 	}
 
 	// Check if Talk is installed and enabled
 	const talkCapabilities = capabilitiesResponse.capabilities.spreed
 	if (!talkCapabilities) {
-		return setError(t('talk_desktop', 'Nextcloud Talk is not installed in the server'))
+		return setError(t('talk_desktop', '{applicationName} is not installed in the server', { applicationName: BUILD_CONFIG.applicationName }))
 	}
 
 	// Check versions compatibilities
@@ -143,11 +143,11 @@ async function login() {
 		foundVersion,
 	})
 	if (capabilitiesResponse.version.major < MIN_REQUIRED_NEXTCLOUD_VERSION) {
-		return setError(createVersionError('Nextcloud', MIN_REQUIRED_NEXTCLOUD_VERSION, capabilitiesResponse.version.string))
+		return setError(createVersionError('NX3', MIN_REQUIRED_NEXTCLOUD_VERSION, capabilitiesResponse.version.string))
 	}
 	if (parseInt(talkCapabilities.version.split('.')[0]) < MIN_REQUIRED_TALK_VERSION) {
 		// TODO: use semver package and check not only major version?
-		return setError(createVersionError('Nextcloud Talk', MIN_REQUIRED_TALK_VERSION, talkCapabilities.version))
+		return setError(createVersionError(BUILD_CONFIG.applicationName, MIN_REQUIRED_TALK_VERSION, talkCapabilities.version))
 	}
 
 	// Start the login flow
@@ -213,7 +213,7 @@ async function login() {
 						:aria-label="enforceDomain ? t('talk_desktop', 'Server address') : undefined"
 						:labelVisible="!enforceDomain"
 						:inputClass="{ 'login-box__server--predefined': enforceDomain }"
-						:placeholder="!enforceDomain ? 'https://try.nextcloud.com' : undefined"
+						:placeholder="!enforceDomain ? (BUILD_CONFIG.domain ?? 'https://try.nextcloud.com') : undefined"
 						inputmode="url"
 						:readonly="enforceDomain"
 						:success="state === 'success'"

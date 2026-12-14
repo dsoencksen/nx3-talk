@@ -38,11 +38,11 @@ console.info(JSON.stringify(BUILD_CONFIG, null, 2))
  * @param {'darwin'|'linux'|'win32'} platform - Distribution target platform
  * @param {'arm64'|'universal'|'x64'} arch - Distribution target architecture
  * @param {string} ext - File extension
- * @return {string} The distribution name, e.g., Nextcloud.Talk-v1.0.0-macos-x64.dmg
- * @example Nextcloud.Talk-macos-universal.dmg
- * @example Nextcloud.Talk-linux-x64.flatpak
- * @example Nextcloud.Talk-windows-x64.exe
- * @example Nextcloud.Talk-beta-windows-x64.exe
+ * @return {string} The distribution name, e.g., NX3.Talk-v1.0.0-macos-x64.dmg
+ * @example NX3.Talk-macos-universal.dmg
+ * @example NX3.Talk-linux-x64.flatpak
+ * @example NX3.Talk-windows-x64.exe
+ * @example NX3.Talk-beta-windows-x64.exe
  */
 function generateDistName(platform, arch, ext) {
 	// Map technical platform name to user-friendly
@@ -329,7 +329,7 @@ module.exports = {
 
 			// Icons
 			setupIcon: path.join(__dirname, './img/icons/icon.ico'),
-			iconUrl: 'https://raw.githubusercontent.com/nextcloud/talk-desktop/refs/heads/main/img/icons/icon.ico',
+			iconUrl: 'https://raw.githubusercontent.com/dsoencksen/nx3-talk/refs/heads/main/img/icons/icon.ico',
 
 			// Install/Update Loading
 			loadingGif: path.join(__dirname, './img/squirrel-install-loading.gif'),

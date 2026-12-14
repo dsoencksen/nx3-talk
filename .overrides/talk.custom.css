@@ -1,0 +1,231 @@
+/* NX3 custom styles for the Talk window */
+
+.hand-back-left-icon {
+	color: #f5b400;
+}
+
+.avatardiv:has(.user-status-icon[aria-label="Benutzerstatus: Abwesend"]) img {
+	box-shadow: 0 0 0 3px #ffad00;
+	border-radius: 50%;
+}
+
+.avatardiv:has(.user-status-icon[aria-label="Benutzerstatus: Online"]) img {
+	box-shadow: 0 0 0 3px #01a83b;
+	border-radius: 50%;
+}
+
+.avatardiv:has(.user-status-icon[aria-label="Benutzerstatus: Beschäftigt"]) img {
+	box-shadow: 0 0 0 3px #DB0606;
+	border-radius: 50%;
+}
+
+.avatardiv:has(.user-status-icon[aria-label="Benutzerstatus: Bitte nicht stören"]) img {
+	box-shadow: 0 0 0 3px #DB0606;
+	border-radius: 50%;
+}
+
+.user-status-icon {
+	display: none !important;
+}
+
+/* Highlight the whole entry if a highlighted counter bubble is present */
+li.conversation:has(.counter-bubble__counter--highlighted) {
+	background-color: var(--color-primary-element);
+	border-radius: var(--border-radius-large, 8px);
+}
+
+/* Keep the name readable on the colored background */
+li.conversation:has(.counter-bubble__counter--highlighted) .list-item-content__name,
+li.conversation:has(.counter-bubble__counter--highlighted) .list-item__anchor {
+	color: var(--color-primary-element-text);
+}
+
+/* Reference anchor for the floating elements in a call */
+#call-container {
+	anchor-name: --nc-call-container;
+}
+
+/* Keep the closed sidebar technically active during a call, but invisible and click-through */
+#content-vue.in-call #app-sidebar-vue[style*="display: none"] {
+	display: block !important;
+	position: fixed !important;
+	top: 0 !important;
+	left: 0 !important;
+	width: 0 !important;
+	height: 0 !important;
+	overflow: visible !important;
+	background: transparent !important;
+	border: none !important;
+	box-shadow: none !important;
+	pointer-events: none !important;
+	z-index: 9999 !important;
+}
+
+/* Hide header, tabs, chat, shared items and search field */
+#content-vue.in-call #app-sidebar-vue[style*="display: none"] .app-sidebar-header,
+#content-vue.in-call #app-sidebar-vue[style*="display: none"] .app-sidebar-tabs__nav,
+#content-vue.in-call #app-sidebar-vue[style*="display: none"] #tab-chat,
+#content-vue.in-call #app-sidebar-vue[style*="display: none"] #tab-shared-items,
+#content-vue.in-call #app-sidebar-vue[style*="display: none"] #tab-participants .search-form {
+	display: none !important;
+}
+
+/* Keep the participants tab in the DOM */
+#content-vue.in-call #app-sidebar-vue[style*="display: none"] #tab-participants {
+	display: block !important;
+	visibility: visible !important;
+}
+
+/* Anchor the list to the top left of #call-container */
+#content-vue.in-call #app-sidebar-vue[style*="display: none"] #tab-participants li.h-100 > ul {
+	position: fixed !important;
+	position-anchor: --nc-call-container;
+	top: calc(anchor(top) + 50px) !important;
+	left: calc(anchor(left) + 12px) !important;
+	width: auto !important;
+	height: auto !important;
+	display: flex !important;
+	flex-direction: column !important;
+	gap: 8px !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	z-index: 9999 !important;
+}
+
+/* Hide all participants without a raised hand */
+#content-vue.in-call #app-sidebar-vue[style*="display: none"] li.participant {
+	display: none !important;
+}
+
+/* Show only participants with a raised hand as floating tiles */
+#content-vue.in-call #app-sidebar-vue[style*="display: none"] li.participant:has(.hand-back-left-icon) {
+	display: block !important;
+	pointer-events: auto !important;
+	background: rgba(24, 24, 24, 0.88) !important;
+	backdrop-filter: blur(8px);
+	border: 1px solid rgba(245, 180, 0, 0.45) !important;
+	border-radius: 12px !important;
+	padding: 4px 10px !important;
+	box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45) !important;
+}
+
+#content-vue.in-call #app-sidebar-vue[style*="display: none"] li.participant:has(.hand-back-left-icon) .list-item {
+	min-height: 36px !important;
+	padding: 0 !important;
+}
+
+/* Hide status line, online dot and actions menu */
+#content-vue.in-call #app-sidebar-vue[style*="display: none"] li.participant .list-item-content__subname,
+#content-vue.in-call #app-sidebar-vue[style*="display: none"] li.participant .list-item-content__actions,
+#content-vue.in-call #app-sidebar-vue[style*="display: none"] li.participant .user-status-icon {
+	display: none !important;
+}
+
+#content-vue.in-call #app-sidebar-vue[style*="display: none"] li.participant .participant__user-name {
+	display: none !important;
+}
+
+#content-vue.in-call #app-sidebar-vue[style*="display: none"] li.participant .hand-back-left-icon {
+	color: #f5b400 !important;
+}
+
+/* Crossed-out microphone in the center of #call-container while muted */
+#content-vue.in-call:has(.local-audio-control-wrapper .volume-indicator-overlay-mute) #call-container::after {
+	content: "" !important;
+	position: fixed !important;
+	position-anchor: --nc-call-container;
+	top: anchor(center) !important;
+	left: anchor(center) !important;
+	transform: translate(-50%, -50%) !important;
+
+	width: 52px !important;
+	height: 52px !important;
+	padding: 0 !important;
+	margin: 0 !important;
+
+	background-color: rgba(15, 15, 15, 0.45) !important;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ffffff'%3E%3Cpath d='M10.8 4.9c0-.66.54-1.2 1.2-1.2s1.2.54 1.2 1.2l-.01 3.91L15 10.6V5c0-1.66-1.34-3-3-3-1.54 0-2.79 1.16-2.96 2.65l1.76 1.76V4.9zM19 11h-1.7c0 .58-.1 1.13-.27 1.64l1.27 1.27c.44-.88.7-1.87.7-2.91zM4.41 2.86L3 4.27l6 6V11c0 1.66 1.34 3 3 3 .23 0 .44-.03.65-.08l1.66 1.66c-.71.33-1.5.52-2.31.52-2.76 0-5.3-2.1-5.3-5.1H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c.91-.13 1.77-.45 2.55-.9l4.2 4.2 1.41-1.41L4.41 2.86z'/%3E%3C/svg%3E") !important;
+	background-repeat: no-repeat !important;
+	background-position: center !important;
+	background-size: 28px 28px !important;
+
+	opacity: 0.9 !important;
+	border: 1px solid rgba(255, 255, 255, 0.2) !important;
+	border-radius: 14px !important;
+	box-shadow: none !important;
+	filter: none !important;
+	backdrop-filter: blur(4px);
+	pointer-events: none !important;
+	z-index: 9998 !important;
+}
+
+/* Markdown toolbar above the message input; expands while the input is focused */
+.new-message-form .rich-contenteditable .nx3-markdown-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 2px;
+	max-height: 0;
+	padding: 0 4px;
+	overflow: hidden;
+	opacity: 0;
+	transition: max-height 0.2s ease-out, opacity 0.2s ease-out, padding 0.2s ease-out;
+}
+
+.new-message-form .rich-contenteditable:focus-within .nx3-markdown-toolbar {
+	max-height: 48px;
+	padding: 4px;
+	opacity: 1;
+}
+
+.new-message-form .rich-contenteditable .rich-contenteditable__input {
+	transition: min-height 0.2s ease-out;
+}
+
+.new-message-form .rich-contenteditable:focus-within .rich-contenteditable__input {
+	min-height: 120px;
+}
+
+.nx3-markdown-toolbar__button {
+	min-width: 28px;
+	height: 28px;
+	padding: 0 6px;
+	border: none;
+	border-radius: var(--border-radius-small, 6px);
+	background: transparent;
+	color: var(--color-main-text);
+	font-size: 13px;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.nx3-markdown-toolbar__button:hover,
+.nx3-markdown-toolbar__button:focus-visible {
+	background: var(--color-background-hover);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.new-message-form .rich-contenteditable .nx3-markdown-toolbar,
+	.new-message-form .rich-contenteditable .rich-contenteditable__input {
+		transition: none;
+	}
+}
+
+/* The toolbar sits inside the positioned wrapper, so the percentage height of the absolute placeholder would include it and overflow the input */
+.new-message-form .rich-contenteditable .rich-contenteditable__input--empty::before {
+	height: 1lh !important;
+}
+
+.nx3-markdown-toolbar__tooltip {
+	position: fixed;
+	display: none;
+	transform: translate(-50%, -100%);
+	padding: 4px 8px;
+	border-radius: var(--border-radius-small, 6px);
+	background: var(--color-main-background);
+	color: var(--color-main-text);
+	border: 1px solid var(--color-border-maxcontrast);
+	font-size: 12px;
+	white-space: nowrap;
+	pointer-events: none;
+	z-index: 10000;
+}

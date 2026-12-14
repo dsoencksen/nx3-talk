@@ -7,8 +7,11 @@
 # Nextcloud Talk source code
 spreed/
 
-# Overrides
-.overrides/
+# Overrides (branding config and generated styles are versioned)
+.overrides/*
+!.overrides/build.config.json
+!.overrides/talk.custom.css
+!.overrides/styles/
 
 # Logs
 logs
@@ -35,7 +38,6 @@ node_modules/
 out/
 
 # IDE
-.vscode/
 .idea/
 
 # AI

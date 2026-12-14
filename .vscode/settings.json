@@ -1,0 +1,12 @@
+{
+	"workbench.colorCustomizations": {
+		"titleBar.activeBackground": "#95C11E",
+		"titleBar.activeForeground": "#000000",
+		"titleBar.inactiveBackground": "#6c8c15",
+		"titleBar.inactiveForeground": "#2b2b2b99"
+	},
+	"editor.formatOnSave": false,
+	"editor.codeActionsOnSave": {
+		"source.fixAll.eslint": "explicit"
+	}
+}

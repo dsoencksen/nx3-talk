@@ -4,15 +4,19 @@
  */
 
 import { setupWebPage } from '../../shared/setupWebPage.js'
+import { setupNx3Customizations } from './nx3Customizations.ts'
 import { createTalkDesktopApp } from './TalkDesktop.app.ts'
 
-import '../../shared/assets/styles.css'
 import '@nextcloud/talk/src/icons.css'
+import '../../../.overrides/talk.custom.css'
+import '../../shared/assets/styles.css'
 import './talk.styles.css'
 
 await setupWebPage()
 
 await createTalkDesktopApp()
+
+setupNx3Customizations()
 
 // HOTFIX: prevent invalid links <a href="#"> used in NcListItem as a button from breaking routing in Vue Router 4 with Hash History
 // TODO: fix on NcListItem side and use real buttons instead of <a href="#">

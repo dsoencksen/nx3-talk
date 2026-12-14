@@ -55,8 +55,9 @@ export type BuildConfigFile = {
 	brandGradient: string
 
 	/**
-	 * Brand font color
-	 * NOT IMPLEMENTED
+	 * Brand font color.
+	 * Used for text and icons on the brand background of the splash screen.
+	 * Default: '#FFFFFF'
 	 */
 	brandFontColor: string
 

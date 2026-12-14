@@ -19,6 +19,7 @@ const { setupReleaseNotificationScheduler, checkForUpdate } = require('./app/git
 const { setupLaunchAtStartup } = require('./app/launchAtStartup.config.ts')
 const { runMigrations } = require('./app/migration.service.ts')
 const { systemInfo, isMac, isWindows, isSameExecution, isSquirrel, relaunchApp } = require('./app/system.utils.ts')
+const { setupDevSignalHandlers } = require('./app/nx3.dev.ts')
 const { applyTheme } = require('./app/theme.config.ts')
 const { buildTitle, onReadyToShow } = require('./app/utils.ts')
 const { enableWebRequestInterceptor, disableWebRequestInterceptor } = require('./app/webRequestInterceptor.js')
@@ -36,11 +37,12 @@ const argv = mri(process.argv.slice(app.isPackaged ? 1 : 2))
 
 /**
  * On production use executable name as application name to allow several independent application instances.
- * On development use "Nextcloud Talk (dev)" instead of the default "electron".
+ * On development use "{applicationName} (dev)" instead of the default "electron".
  */
-const APP_NAME = process.env.NODE_ENV !== 'development' ? path.parse(app.getPath('exe')).name : 'Nextcloud Talk (dev)'
+const APP_NAME = process.env.NODE_ENV !== 'development' ? path.parse(app.getPath('exe')).name : `${BUILD_CONFIG.applicationName} (dev)`
 app.setName(APP_NAME)
 app.setPath('userData', path.join(app.getPath('appData'), app.getName()))
+setupDevSignalHandlers()
 if (isWindows && process.env.NODE_ENV === 'production') {
 	if (isSquirrel) {
 		// Squirrel.Windows sets the AppUserModelId in the following way

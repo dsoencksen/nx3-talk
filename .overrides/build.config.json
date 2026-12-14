@@ -1,0 +1,9 @@
+{
+	"applicationName": "NX3 Talk",
+	"domain": "https://nx3-ds.net",
+	"brandColor": "#95C11F",
+	"brandGradient": "linear-gradient(40deg, #7fa61a 0%, #95c11f 50%, #b0d44a 100%)",
+	"brandFontColor": "#000000",
+	"primaryColor": "#95c11f",
+	"backgroundColor": "#95c11f"
+}
