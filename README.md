@@ -45,6 +45,7 @@ Hinweise:
 - Die macOS-App ist **nicht notarisiert**. Auf jedem Mac einmal `xattr -cr "/Applications/NX3 Talk.app"` ausführen, auch nach Updates.
 - Die Windows-App ist **nicht signiert**. Smart App Control blockiert sie deshalb.
 
+
 ## 5. Talk-Fenster: Anpassungen und Zusatzfunktionen
 
 Die eingebaute Talk-Weboberfläche (`node_modules/@nextcloud/talk`) bleibt unverändert. Alle Anpassungen werden im Renderer darübergelegt.
