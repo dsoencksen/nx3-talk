@@ -4,6 +4,34 @@
 	color: #f5b400;
 }
 
+/* NX3 logo and "Talk" in the title bar (replaces the default title) */
+.title-bar__title {
+	display: none;
+}
+
+.title-bar__inner::before,
+.title-bar__inner::after {
+	flex: none;
+	color: #fff;
+	font-size: 18px;
+	font-weight: bold;
+	line-height: 20px;
+}
+
+/* "NX3" followed by a raised hexagon, like in the logo */
+.title-bar__inner::before {
+	content: "NX3";
+	order: -2;
+	padding-inline-end: 24px;
+	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024'%3E%3Cpolygon fill='%23fff' points='70.12,257.6 510.65,0 953.88,257.6 953.88,768.14 512.05,1024 70.12,768.14'/%3E%3C/svg%3E") no-repeat right 8px top / 15px 15px;
+}
+
+.title-bar__inner::after {
+	content: "Talk";
+	order: -1;
+	margin-inline-end: 8px;
+}
+
 .avatardiv:has(.user-status-icon[aria-label="Benutzerstatus: Abwesend"]) img {
 	box-shadow: 0 0 0 3px #ffad00;
 	border-radius: 50%;

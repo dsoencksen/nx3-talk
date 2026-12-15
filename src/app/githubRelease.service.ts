@@ -58,7 +58,7 @@ async function getLatestRelease(): Promise<{ latest?: ReleaseInfo, stable?: Rele
 					// We don't know to which architecture the app was build
 					// But currently there are no alternatives, each OS has only one arch installer available
 					// Checking it in case more installers are added in future (windows/linux arm64 or nor universal macOS)
-					&& installer.filename.includes(isMac ? '-universal' : '-x64')
+					&& installer.filename.includes(isMac ? '-arm64' : '-x64')
 					&& installer.filename.endsWith(`.${currentInstallerExt}`))),
 		})
 

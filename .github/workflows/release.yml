@@ -24,7 +24,7 @@ jobs:
         include:
           - name: macOS
             os: macos-latest
-            platform: mac
+            platform: mac-arm64
           - name: Windows
             os: windows-latest
             platform: windows
