@@ -222,7 +222,17 @@ module.exports = {
 		// https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/LaunchServicesKeys.html#//apple_ref/doc/uid/TP40009250-SW8
 		appCategoryType: 'public.app-category.business',
 		extendInfo: path.join(__dirname, './resources/macos/entitlements.plist'),
-		osxSign: hasMacosSign && {},
+		osxSign: hasMacosSign
+			? {}
+			: {
+				// Ad-hoc signature so that the bundle ID and entitlements are bound to the app (required for TCC permissions)
+				identity: '-',
+				identityValidation: false,
+				hardenedRuntime: false,
+				optionsForFile: () => ({
+					entitlements: path.join(__dirname, './resources/macos/entitlements.plist'),
+				}),
+			},
 		osxNotarize: hasMacosSign && {
 			appleId: process.env.APPLE_ID,
 			appleIdPassword: process.env.APPLE_ID_PASSWORD,

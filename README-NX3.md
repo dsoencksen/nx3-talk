@@ -1,0 +1,71 @@
+<!--
+  - SPDX-FileCopyrightText: 2026 NX3 contributors
+  - SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+
+# NX3 Talk – Änderungen gegenüber Nextcloud Talk Desktop
+
+Dieser Fork basiert auf [nextcloud/talk-desktop](https://github.com/nextcloud/talk-desktop). Diese Datei listet auf, was hier geändert wurde und wo. Die Original-Dokumentation steht in [README.md](./README.md).
+
+Vergleichsbasis: Upstream-Stand `e7ef04ea` (Merge PR #2118). Beim Aktualisieren vom Upstream sollten die genannten Dateien auf Konflikte geprüft werden.
+
+## 1. Branding und Identität
+
+| Was | Wo |
+|---|---|
+| Paketname `nx3-talk`, Produktname „NX3 Talk“, Desktop-Name `net.nx3-ds.talk.desktop`, Repo-/Bug-URLs auf den Fork | [package.json](./package.json), [package-lock.json](./package-lock.json) |
+| Version bleibt bei `2.3.6`. Der Nextcloud-Server lehnt zu niedrige Client-Versionen mit HTTP 426 ab (siehe User-Agent in `src/app/appProtocol.ts`) | [package.json](./package.json) |
+| Anwendungsname „NX3 Talk“ | [build/build.config.json](./build/build.config.json) |
+| Server-Domain `https://cloud.nx3-ds.net`, Markenfarben (`#95C11F`), Schriftfarbe, Verlauf. Daraus werden die App-IDs abgeleitet (macOS `net.nx3-ds.cloud.talk.mac`, Windows/Linux `net.nx3-ds.cloud.talk`) | [.overrides/build.config.json](./.overrides/build.config.json) |
+| Neue Option `brandFontColor` wird auf Splash-Screen und Schließen-Symbol angewendet | [build/BuildConfig.types.ts](./build/BuildConfig.types.ts), [src/welcome/welcome.html](./src/welcome/welcome.html) |
+| Icons und Logos (App-Icon, Tray-Icons, Installer-Hintergründe, Sechseck-Logos) | [img/](./img) (u. a. `img/icons/`, `talk-icon-*.svg`, `talk-logo*.svg`), [scripts/dmg-background-generator.html](./scripts/dmg-background-generator.html), [scripts/wix-background-generator.html](./scripts/wix-background-generator.html) |
+| REUSE-Metadaten (Paketname, Download-URL) | [REUSE.toml](./REUSE.toml) |
+
+## 2. Texte und Login-Dialog
+
+- „Nextcloud“ bzw. „Nextcloud Talk“ in Fehlermeldungen wird durch „NX3“ bzw. den Anwendungsnamen ersetzt, der Domain-Platzhalter im Login nutzt die konfigurierte Domain: [src/authentication/renderer/AuthenticationApp.vue](./src/authentication/renderer/AuthenticationApp.vue)
+- Deutsche Übersetzungen dazu: [l10n/de.json](./l10n/de.json), [l10n/de.js](./l10n/de.js), [l10n/de_DE.json](./l10n/de_DE.json), [l10n/de_DE.js](./l10n/de_DE.js)
+- Dev-Anwendungsname „NX3 Talk (dev)“: [src/main.js](./src/main.js)
+
+## 3. Updates über den Fork
+
+- Der Update-Check liest Releases aus `dsoencksen/nx3-talk`. Unter macOS wird das Asset mit `-arm64` gewählt, sonst `-x64`: [src/app/githubRelease.service.ts](./src/app/githubRelease.service.ts)
+- Der Nutzer lädt den Installer nur herunter, installiert wird manuell.
+
+## 4. Build und Release
+
+- **GitHub-Workflow** baut bei Tags `v*` (oder manuell) macOS (arm64) und Windows (x64) und erstellt ein Release. Er prüft, dass der Tag zur `package.json`-Version passt: [.github/workflows/release.yml](./.github/workflows/release.yml)
+- **Nur Apple Silicon** (kein Universal-Build). Skriptnamen angepasst: [scripts/prepare-release-packages.mjs](./scripts/prepare-release-packages.mjs)
+- **macOS-Signatur ohne Apple-Zertifikat:** ad-hoc mit Bundle-ID und Entitlements, damit Mikrofon-/Kamerazugriff und der Start mit Hardened Runtime funktionieren (`identity: '-'`, `hardenedRuntime: false`). Mit gesetzten `APPLE_*`-Secrets bleibt das Standardverhalten (Signatur und Notarisierung): [forge.config.js](./forge.config.js)
+- Zusätzliche Entitlements `allow-jit`, `allow-unsigned-executable-memory`, `disable-library-validation`: [resources/macos/entitlements.plist](./resources/macos/entitlements.plist)
+- `iconUrl` für den Windows-Installer zeigt auf den Fork: [forge.config.js](./forge.config.js)
+- `.gitignore` ignoriert `.overrides/` nicht mehr komplett. `build.config.json`, `talk.custom.css` und `styles/` werden mit eingecheckt, `.vscode/` ebenfalls: [.gitignore](./.gitignore), [.vscode/settings.json](./.vscode/settings.json)
+
+Hinweise:
+- Die macOS-App ist **nicht notarisiert**. Auf jedem Mac einmal `xattr -cr "/Applications/NX3 Talk.app"` ausführen, auch nach Updates.
+- Die Windows-App ist **nicht signiert**. Smart App Control blockiert sie deshalb.
+
+## 5. Talk-Fenster: Anpassungen und Zusatzfunktionen
+
+Die eingebaute Talk-Weboberfläche (`node_modules/@nextcloud/talk`) bleibt unverändert. Alle Anpassungen werden im Renderer darübergelegt.
+
+| Funktion | Wo |
+|---|---|
+| Eigene CSS-Regeln für das Talk-Fenster (Titelleiste „NX3 ⬢ Talk“, Statusringe an Avataren, Hervorhebung von Konversationen mit markiertem Zähler, schwebende „Hand gehoben“-Kacheln im Anruf, Mikrofon-durchgestrichen-Anzeige, Markdown-Toolbar-Stile) | [.overrides/talk.custom.css](./.overrides/talk.custom.css), eingebunden in [src/talk/renderer/talk.main.ts](./src/talk/renderer/talk.main.ts) |
+| Während eines Anrufs öffnen Klicks auf eine Konversation ein neues Fenster, ein Klick auf die aktive Konversation schaltet die Chat-Seitenleiste um | [src/talk/renderer/nx3Customizations.ts](./src/talk/renderer/nx3Customizations.ts) |
+| Markdown-Toolbar über dem Nachrichtenfeld | [src/talk/renderer/markdownToolbar.ts](./src/talk/renderer/markdownToolbar.ts) |
+| Dev-Modus: App beendet sich bei `SIGINT`/`SIGTERM`/`SIGHUP` | [src/app/nx3.dev.ts](./src/app/nx3.dev.ts), eingebunden in [src/main.js](./src/main.js) |
+| Nextcloud-Server-Styles (v35) als Theming-Grundlage | [.overrides/styles/35/](./.overrides/styles/35) |
+
+Hinweis: Die Statusringe in der CSS-Datei hängen an den deutschen `aria-label`-Texten („Benutzerstatus: Online“ usw.) und funktionieren nur mit deutscher Oberfläche.
+
+## 6. Bekannte Einschränkungen
+
+- Die macOS-Stimmisolierung lässt sich nicht aus der App erzwingen. In Talk Rausch-/Echo-/Verstärkungsoptionen testen, im Kontrollzentrum den Mikrofonmodus wählen.
+- Es gibt keine eigene Datenschutz- oder Hilfeseite. `helpUrl` und `privacyUrl` zeigen weiter auf nextcloud.com.
+
+## 7. Upstream aktualisieren
+
+1. Upstream-Remote hinzufügen und mergen: `git remote add upstream https://github.com/nextcloud/talk-desktop && git fetch upstream && git merge upstream/main`
+2. Konflikte besonders in `package.json`, `forge.config.js`, `src/main.js`, `src/talk/renderer/talk.main.ts`, `src/authentication/renderer/AuthenticationApp.vue` und `src/app/githubRelease.service.ts` prüfen.
+3. Version in `package.json` nur anheben, nie unter die Mindestversion des Servers setzen.
