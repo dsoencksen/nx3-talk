@@ -23,7 +23,7 @@ jobs:
       matrix:
         include:
           - name: macOS
-            os: macos-latest
+            os: macos-14
             platform: mac-arm64
           - name: Windows
             os: windows-latest
