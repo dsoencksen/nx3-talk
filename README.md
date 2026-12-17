@@ -50,7 +50,7 @@ Vergleichsbasis: Upstream-Stand `e7ef04ea` (Merge PR #2118). Beim Aktualisieren 
 
 ## 5. Build und Release
 
-- **GitHub-Workflow** baut bei Tags `v*` (oder manuell) macOS (arm64) und Windows (x64) und erstellt ein Release. Er prüft, dass der Tag zur `package.json`-Version passt: [.github/workflows/release.yml](./.github/workflows/release.yml)
+- **GitHub-Workflow** wird mit einem Release-Tag gestartet. Er erwartet ein vorhandenes Draft-Release mit dem lokal gebauten macOS-Installer, baut anschließend Windows (x64), lädt die Installer hoch und veröffentlicht das Release: [.github/workflows/release.yml](./.github/workflows/release.yml)
 - **Nur Apple Silicon** (kein Universal-Build). Skriptnamen angepasst: [scripts/prepare-release-packages.mjs](./scripts/prepare-release-packages.mjs)
 - **macOS-Signatur ohne Apple-Zertifikat:** ad-hoc mit Bundle-ID und Entitlements, damit Mikrofon-/Kamerazugriff und der Start mit Hardened Runtime funktionieren (`identity: '-'`, `hardenedRuntime: false`). Mit gesetzten `APPLE_*`-Secrets bleibt das Standardverhalten (Signatur und Notarisierung): [forge.config.js](./forge.config.js)
 - Zusätzliche Entitlements `allow-jit`, `allow-unsigned-executable-memory`, `disable-library-validation`: [resources/macos/entitlements.plist](./resources/macos/entitlements.plist)
@@ -61,6 +61,26 @@ Hinweise:
 - Die macOS-App ist **nicht notarisiert**. Auf jedem Mac einmal `xattr -cr "/Applications/NX3 Talk.app"` ausführen, auch nach Updates.
 - Die Windows-App ist **nicht signiert**. Smart App Control blockiert sie deshalb.
 
+Release erstellen:
+
+```bash
+TAG="v$(node -p "require('./package.json').version")"
+npm run release:package -- --mac-arm64
+DMG="$(find out/make -type f -name '*-macos-arm64.dmg' -print -quit)"
+test -n "$DMG"
+git tag "$TAG"
+git push origin "$TAG"
+gh release create "$TAG" "$DMG" \
+  --draft \
+  --title "$TAG" \
+  --generate-notes \
+  --verify-tag
+gh workflow run release.yml \
+  --ref main \
+  -f tag="$TAG"
+```
+
+Der Workflow prüft, ob Tag und `package.json` übereinstimmen und ob das Draft-Release ein macOS-arm64-DMG enthält. Das Release bleibt bis zum erfolgreichen Windows-Upload ein Entwurf.
 
 ## 6. Talk-Fenster: Anpassungen und Zusatzfunktionen
 

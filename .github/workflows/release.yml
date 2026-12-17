@@ -1,41 +1,72 @@
-name: Build and release
+name: Build Windows and publish release
 
 on:
-  push:
-    tags:
-      - 'v*'
   workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Draft release tag (for example v2.3.6)'
+        required: true
+        type: string
 
 permissions:
   contents: read
 
 concurrency:
-  group: release-${{ github.ref }}
+  group: release-${{ inputs.tag }}
   cancel-in-progress: false
 
 jobs:
-  build:
-    name: Build ${{ matrix.name }}
-    runs-on: ${{ matrix.os }}
+  validate:
+    name: Validate draft release
+    runs-on: ubuntu-latest
 
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: macOS
-            os: macos-latest
-            platform: mac-arm64
-          - name: Windows
-            os: windows-latest
-            platform: windows
+    permissions:
+      contents: read
+
+    env:
+      RELEASE_TAG: ${{ inputs.tag }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ inputs.tag }}
+
+      - name: Validate tag and draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-.+)?$ ]]; then
+            echo "::error::Tag $RELEASE_TAG is not a valid release tag"
+            exit 1
+          fi
+
+          package_version="v$(node -p "require('./package.json').version")"
+          if [ "$package_version" != "$RELEASE_TAG" ]; then
+            echo "::error::Tag $RELEASE_TAG does not match package.json version $package_version"
+            exit 1
+          fi
+
+          release="$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,assets)"
+          if [ "$(jq -r '.isDraft' <<< "$release")" != "true" ]; then
+            echo "::error::Release $RELEASE_TAG must be a draft"
+            exit 1
+          fi
+          if ! jq -e '.assets[].name | select(test("-macos-arm64\\.dmg$"))' <<< "$release" > /dev/null; then
+            echo "::error::Draft release $RELEASE_TAG has no macOS arm64 DMG"
+            exit 1
+          fi
+
+  build:
+    name: Build Windows
+    needs: validate
+    runs-on: windows-latest
 
     env:
       # Prerelease tags (e.g. v0.1.0-beta.1) are built for the beta channel
-      CHANNEL: ${{ contains(github.ref_name, '-') && 'beta' || 'stable' }}
-      # Signing is optional: without these secrets unsigned packages are built
-      APPLE_ID: ${{ secrets.APPLE_ID }}
-      APPLE_ID_PASSWORD: ${{ secrets.APPLE_ID_PASSWORD }}
-      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      CHANNEL: ${{ contains(inputs.tag, '-') && 'beta' || 'stable' }}
+      # Signing is optional: without this secret an unsigned package is built
       WINDOWS_SIGN_PARAMS: ${{ secrets.WINDOWS_SIGN_PARAMS }}
 
     steps:
@@ -43,6 +74,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          ref: ${{ inputs.tag }}
 
       - name: Set up node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -53,7 +85,6 @@ jobs:
         run: npm i -g npm@11
 
       - name: Add WiX Toolset to PATH
-        if: matrix.platform == 'windows'
         shell: pwsh
         run: |
           $wix = 'C:\Program Files (x86)\WiX Toolset v3.14\bin'
@@ -61,59 +92,47 @@ jobs:
           Add-Content -Path $env:GITHUB_PATH -Value $wix
 
       - name: Package
-        run: npm run release:package -- --${{ matrix.platform }} --channel ${{ env.CHANNEL }}
+        run: npm run release:package -- --windows --channel ${{ env.CHANNEL }}
 
       - name: Upload installers
         uses: actions/upload-artifact@v4
         with:
-          name: installers-${{ matrix.platform }}
+          name: installers-windows
           if-no-files-found: error
           path: |
-            out/make/**/*.dmg
             out/make/**/*.exe
             out/make/**/*.msi
 
   release:
     name: Publish release
     needs: build
-    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
 
     permissions:
       contents: write
 
+    env:
+      RELEASE_TAG: ${{ inputs.tag }}
+
     steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Check tag matches package version
-        run: |
-          package_version="v$(node -p "require('./package.json').version")"
-          if [ "$package_version" != "$GITHUB_REF_NAME" ]; then
-            echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $package_version"
-            exit 1
-          fi
-
       - name: Download installers
         uses: actions/download-artifact@v4
         with:
-          pattern: installers-*
+          name: installers-windows
           path: dist
-          merge-multiple: true
 
-      - name: Create GitHub release
+      - name: Upload installers and publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          prerelease=""
-          if [[ "$GITHUB_REF_NAME" == *-* ]]; then
-            prerelease="--prerelease"
-          fi
           mapfile -t files < <(find dist -type f)
-          gh release create "$GITHUB_REF_NAME" "${files[@]}" \
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "::error::No Windows installers were produced"
+            exit 1
+          fi
+          gh release upload "$RELEASE_TAG" "${files[@]}" \
             --repo "$GITHUB_REPOSITORY" \
-            --title "$GITHUB_REF_NAME" \
-            --generate-notes \
-            $prerelease
+            --clobber
+          gh release edit "$RELEASE_TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            --draft=false
