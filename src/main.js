@@ -12,6 +12,7 @@ const { loadAppConfig, getAppConfig, setAppConfig, getAppConfigFilePath } = requ
 const { appData } = require('./app/AppData.js')
 const { getUserAgent, registerAppProtocolHandler } = require('./app/appProtocol.ts')
 const { verifyCertificate, promptCertificateTrust } = require('./app/certificate.service.ts')
+const { selectCustomSound } = require('./app/customSounds.ts')
 const { cli } = require('./app/cli.ts')
 const { openChromeWebRtcInternals } = require('./app/dev.utils.ts')
 const { triggerDownloadUrl } = require('./app/downloads.ts')
@@ -282,6 +283,13 @@ app.whenReady().then(async () => {
 	})
 
 	ipcMain.handle('talk:focus', async () => focusMainWindow())
+
+	ipcMain.handle('app:sound:select', async (event, kind) => {
+		if (event.sender !== mainWindow.webContents || event.senderFrame !== mainWindow.webContents.mainFrame) {
+			throw new Error('Sound selection is only available in the main window')
+		}
+		return selectCustomSound(mainWindow, kind)
+	})
 
 	ipcMain.handle('authentication:login', async (event, newAppData) => {
 		appData.fromJSON(newAppData)

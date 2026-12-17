@@ -130,6 +130,13 @@ const TALK_DESKTOP = {
 	 */
 	showAppConfigInFolder: () => ipcRenderer.send('app:config:showInFolder'),
 	/**
+	 * Select and copy a custom notification sound.
+	 *
+	 * @param {'chat'|'call'} kind - Sound category
+	 * @return {Promise<import('./app/AppConfig.ts').CustomSound|null>}
+	 */
+	selectCustomSound: (kind) => ipcRenderer.invoke('app:sound:select', kind),
+	/**
 	 * Get launch at startup config
 	 *
 	 * @return {Promise<boolean>} Launch at startup setting

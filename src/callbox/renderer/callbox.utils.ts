@@ -6,10 +6,10 @@
 import type { HowlOptions } from 'howler'
 import type { UserStatusPrivate } from '../../talk/renderer/UserStatus/userStatus.types.ts'
 
-import { generateFilePath } from '@nextcloud/router'
 import { Howl } from 'howler'
 import { getAppConfigValue } from '../../shared/appConfig.service.ts'
 import { browserStorage } from '../../shared/browserStorage.service.ts'
+import { getSoundSource } from '../../shared/sounds.ts'
 
 /**
  * Play ringtone
@@ -28,10 +28,12 @@ export function playRingtone() {
 	}
 
 	const howlPayload: HowlOptions = {
-		src: [generateFilePath('notifications', 'img', 'talk.ogg')],
+		src: [getSoundSource('call', getAppConfigValue('customSoundCall'))],
 		html5: true, // to access HTMLAudioElement property 'sinkId'
 		volume: 0.5,
 		loop: true,
+		onloaderror: (id, error) => console.error('Failed to load call notification sound:', error),
+		onplayerror: (id, error) => console.error('Failed to play call notification sound:', error),
 	}
 	const sound = new Howl(howlPayload)
 	sound.play()

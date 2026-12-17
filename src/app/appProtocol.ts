@@ -10,6 +10,7 @@ import packageJson from '../../package.json'
 import { DEV_SERVER_ORIGIN } from '../constants.js'
 import { BUILD_CONFIG } from '../shared/build.config.ts'
 import { once } from '../shared/utils.ts'
+import { getCustomSoundPath } from './customSounds.ts'
 import { osTitle } from './system.utils.ts'
 import { isInternalUrl } from './utils.ts'
 
@@ -76,6 +77,17 @@ export function registerAppProtocolHandler() {
 
 		// Handle internal application resource
 		if (isInternalUrl(url)) {
+			const soundMatch = /^\/talk_desktop__sounds\/(chat|call)\.(ogg|mp3|wav)$/.exec(url.pathname)
+			if (soundMatch) {
+				const kind = soundMatch[1] === 'chat' ? 'chat' : 'call'
+				const response = await net.fetch(pathToFileURL(getCustomSoundPath(kind)).toString(), { headers: request.headers })
+				const headers = new Headers(response.headers)
+				const contentTypes: Record<string, string> = { ogg: 'audio/ogg', mp3: 'audio/mpeg', wav: 'audio/wav' }
+				headers.set('Content-Type', contentTypes[soundMatch[2]])
+				headers.set('Cache-Control', 'no-store')
+				return new Response(response.body, { status: response.status, statusText: response.statusText, headers })
+			}
+
 			// In development mode proxy requests to the dev server
 			if (process.env.NODE_ENV === 'development') {
 				return net.fetch(DEV_SERVER_ORIGIN + url.pathname + url.search + url.hash, { bypassCustomProtocolHandlers: true })

@@ -13,13 +13,13 @@
 import { emit } from '@nextcloud/event-bus'
 import { t } from '@nextcloud/l10n'
 import { listen } from '@nextcloud/notify_push'
-import { generateFilePath } from '@nextcloud/router'
 import { Howl } from 'howler'
 import { computed } from 'vue'
 import { appData } from '../../../app/AppData.js'
 import { checkCurrentUserHasPendingCall } from '../../../callbox/renderer/callbox.service.ts'
 import { getAppConfigValue } from '../../../shared/appConfig.service.ts'
 import { subscribeBroadcast } from '../../../shared/broadcast.service.ts'
+import { getSoundSource } from '../../../shared/sounds.ts'
 import { useAppConfigValue } from '../Settings/useAppConfigValue.ts'
 import { openConversation } from '../TalkWrapper/talk.service.ts'
 import { useUserStatusStore } from '../UserStatus/userStatus.store.ts'
@@ -33,6 +33,7 @@ const isTestNotificationApp = (notificationApp) => ['admin_notification_talk', '
 export function createNotificationStore() {
 	const userStatusStore = useUserStatusStore()
 	const playSoundChat = useAppConfigValue('playSoundChat')
+	const customSoundChat = useAppConfigValue('customSoundChat')
 	const shouldPlaySoundChat = computed(() => playSoundChat.value === 'respect-dnd'
 		? userStatusStore.userStatus?.status !== 'dnd'
 		: playSoundChat.value === 'always')
@@ -145,8 +146,10 @@ export function createNotificationStore() {
 		}
 
 		const sound = new Howl({
-			src: [generateFilePath('notifications', 'img', 'notification.ogg')],
+			src: [getSoundSource('chat', customSoundChat.value)],
 			volume: 0.5,
+			onloaderror: (id, error) => console.error('Failed to load chat notification sound:', error),
+			onplayerror: (id, error) => console.error('Failed to play chat notification sound:', error),
 		})
 		sound.play()
 	}

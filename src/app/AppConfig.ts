@@ -12,6 +12,12 @@ import { isMac } from './system.utils.ts'
 
 const APP_CONFIG_FILE_NAME = 'config.json'
 
+export type CustomSound = {
+	name: string
+	format: 'ogg' | 'mp3' | 'wav'
+	version: string
+}
+
 // Memoize the path to the application config file
 let APP_CONFIG_FILE_PATH: string | null = null
 
@@ -138,6 +144,11 @@ export type AppConfig = {
 	 */
 	playSoundCall: 'always' | 'respect-dnd' | 'never'
 	/**
+	 * Custom sounds copied into the application data directory.
+	 */
+	customSoundChat: CustomSound | null
+	customSoundCall: CustomSound | null
+	/**
 	 * Whether to show a popup when a call notification is received.
 	 * - 'always': always show the popup
 	 * - 'respect-dnd': show the popup only if user status is not Do-Not-Disturb [default]
@@ -181,6 +192,8 @@ const defaultAppConfig: AppConfig = {
 	zoomFactor: 1,
 	playSoundChat: 'respect-dnd',
 	playSoundCall: 'respect-dnd',
+	customSoundChat: null,
+	customSoundCall: null,
 	enableCallbox: 'respect-dnd',
 	secondarySpeaker: false,
 	secondarySpeakerDevice: null,

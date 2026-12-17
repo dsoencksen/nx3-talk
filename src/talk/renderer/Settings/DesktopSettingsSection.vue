@@ -15,6 +15,7 @@ import IconThemeLightDark from 'vue-material-design-icons/ThemeLightDark.vue'
 import IconWeatherNight from 'vue-material-design-icons/WeatherNight.vue'
 import IconWeatherSunny from 'vue-material-design-icons/WeatherSunny.vue'
 import DesktopSettingsSectionRelaunchNote from './components/DesktopSettingsSectionRelaunchNote.vue'
+import UiCustomSound from './components/UiCustomSound.vue'
 import UiFormBoxAudioOutput from './components/UiFormBoxAudioOutput.vue'
 import UiFormBoxSelectNative from './components/UiFormBoxSelectNative.vue'
 import UiFormGroupZoom from './components/UiFormGroupZoom.vue'
@@ -54,6 +55,8 @@ const zoomFactor = useAppConfigValue('zoomFactor')
 
 const playSoundChat = useAppConfigValue('playSoundChat')
 const playSoundCall = useAppConfigValue('playSoundCall')
+const customSoundChat = useAppConfigValue('customSoundChat')
+const customSoundCall = useAppConfigValue('customSoundCall')
 const enableCallbox = useAppConfigValue('enableCallbox')
 const notificationLevelOptions = [
 	{ label: t('talk_desktop', 'Always'), value: 'always' },
@@ -124,6 +127,9 @@ const secondarySpeakerDevice = useAppConfigValue('secondarySpeakerDevice')
 				<UiFormBoxSelectNative v-model="playSoundCall" :label="t('talk_desktop', 'Play call notification sound')" :options="notificationLevelOptions" />
 				<UiFormBoxSelectNative v-model="enableCallbox" :label="t('talk_desktop', 'Show call notification popup')" :options="notificationLevelOptions" />
 			</NcFormBox>
+
+			<UiCustomSound v-model="customSoundChat" kind="chat" :label="t('talk_desktop', 'Chat notification sound')" />
+			<UiCustomSound v-model="customSoundCall" kind="call" :label="t('talk_desktop', 'Call notification sound')" />
 
 			<NcFormBox>
 				<NcFormBoxSwitch v-model="secondarySpeaker" :label="t('talk_desktop', 'Also repeat call notification on a secondary speaker')" />

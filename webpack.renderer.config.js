@@ -260,6 +260,18 @@ const webpackRendererConfig = {
 			chunkFilename: 'talk_desktop__dist/chunks/[name].css',
 			ignoreOrder: true,
 		}),
+
+		new webpack.NormalModuleReplacementPlugin(/^\.\/BottomBar\.vue$/, (resource) => {
+			if (resource.context === path.join(TALK_PATH, 'src', 'components', 'CallView')) {
+				resource.request = path.resolve(__dirname, 'src/talk/renderer/CallView/BottomBar.vue')
+			}
+		}),
+
+		new webpack.NormalModuleReplacementPlugin(/VideoBottomBar\.vue$/, (resource) => {
+			if (resource.context.startsWith(`${TALK_PATH}${path.sep}`)) {
+					resource.request = path.resolve(__dirname, 'src/talk/renderer/CallView/VideoBottomBar.vue')
+			}
+		}),
 	],
 }
 

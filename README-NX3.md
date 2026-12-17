@@ -54,6 +54,7 @@ Die eingebaute Talk-Weboberfläche (`node_modules/@nextcloud/talk`) bleibt unver
 | Eigene CSS-Regeln für das Talk-Fenster (Titelleiste „NX3 ⬢ Talk“, Statusringe an Avataren, Hervorhebung von Konversationen mit markiertem Zähler, schwebende „Hand gehoben“-Kacheln im Anruf, Mikrofon-durchgestrichen-Anzeige, Markdown-Toolbar-Stile) | [.overrides/talk.custom.css](./.overrides/talk.custom.css), eingebunden in [src/talk/renderer/talk.main.ts](./src/talk/renderer/talk.main.ts) |
 | Während eines Anrufs öffnen Klicks auf eine Konversation ein neues Fenster, ein Klick auf die aktive Konversation schaltet die Chat-Seitenleiste um | [src/talk/renderer/nx3Customizations.ts](./src/talk/renderer/nx3Customizations.ts) |
 | Markdown-Toolbar über dem Nachrichtenfeld | [src/talk/renderer/markdownToolbar.ts](./src/talk/renderer/markdownToolbar.ts) |
+| Eigene Chat- und Anruftöne (OGG, MP3, WAV) mit Vorschau und Zurücksetzen in den Desktop-Einstellungen; Dateien werden lokal in die App-Daten kopiert | [src/talk/renderer/Settings/components/UiCustomSound.vue](./src/talk/renderer/Settings/components/UiCustomSound.vue) |
 | Dev-Modus: App beendet sich bei `SIGINT`/`SIGTERM`/`SIGHUP` | [src/app/nx3.dev.ts](./src/app/nx3.dev.ts), eingebunden in [src/main.js](./src/main.js) |
 | Nextcloud-Server-Styles (v35) als Theming-Grundlage | [.overrides/styles/35/](./.overrides/styles/35) |
 
