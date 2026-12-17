@@ -9,7 +9,23 @@ Dieser Fork basiert auf [nextcloud/talk-desktop](https://github.com/nextcloud/ta
 
 Vergleichsbasis: Upstream-Stand `e7ef04ea` (Merge PR #2118). Beim Aktualisieren vom Upstream sollten die genannten Dateien auf Konflikte geprüft werden.
 
-## 1. Branding und Identität
+## 1. Änderungen auf einen Blick
+
+- Eigenes NX3-Talk-Design mit angepassten Farben, Icons, Logos und Titelleiste.
+- NX3-Server im Login vorausgefüllt.
+- Angepasste Texte und deutsche Übersetzungen.
+- Farbige Statusringe um Avatare und hervorgehobene Konversationen.
+- Schwebende Kacheln für Teilnehmende mit erhobener Hand im Anruf.
+- Zentrale Anzeige bei stummgeschaltetem eigenem Mikrofon.
+- Mikrofonstatus auf Teilnehmerkacheln statt separater Videoanzeige.
+- Direkte Auswahl von Kachel- und Sprecheransicht ohne Mehrsprecheransicht.
+- Konversationen während eines Anrufs in einem neuen Fenster öffnen.
+- Chat-Seitenleiste durch Klick auf die aktive Konversation umschalten.
+- Markdown-Werkzeugleiste am Nachrichtenfeld.
+- Eigene Chat- und Anruftöne auswählen, vorhören und zurücksetzen.
+- Ausgegraute, gesperrte Oberfläche bei erkanntem Serverausfall oder Wartungsmodus.
+
+## 2. Branding und Identität
 
 | Was | Wo |
 |---|---|
@@ -21,18 +37,18 @@ Vergleichsbasis: Upstream-Stand `e7ef04ea` (Merge PR #2118). Beim Aktualisieren 
 | Icons und Logos (App-Icon, Tray-Icons, Installer-Hintergründe, Sechseck-Logos) | [img/](./img) (u. a. `img/icons/`, `talk-icon-*.svg`, `talk-logo*.svg`), [scripts/dmg-background-generator.html](./scripts/dmg-background-generator.html), [scripts/wix-background-generator.html](./scripts/wix-background-generator.html) |
 | REUSE-Metadaten (Paketname, Download-URL) | [REUSE.toml](./REUSE.toml) |
 
-## 2. Texte und Login-Dialog
+## 3. Texte und Login-Dialog
 
 - „Nextcloud“ bzw. „Nextcloud Talk“ in Fehlermeldungen wird durch „NX3“ bzw. den Anwendungsnamen ersetzt, der Domain-Platzhalter im Login nutzt die konfigurierte Domain: [src/authentication/renderer/AuthenticationApp.vue](./src/authentication/renderer/AuthenticationApp.vue)
 - Deutsche Übersetzungen dazu: [l10n/de.json](./l10n/de.json), [l10n/de.js](./l10n/de.js), [l10n/de_DE.json](./l10n/de_DE.json), [l10n/de_DE.js](./l10n/de_DE.js)
 - Dev-Anwendungsname „NX3 Talk (dev)“: [src/main.js](./src/main.js)
 
-## 3. Updates über den Fork
+## 4. Updates über den Fork
 
 - Der Update-Check liest Releases aus `dsoencksen/nx3-talk`. Unter macOS wird das Asset mit `-arm64` gewählt, sonst `-x64`: [src/app/githubRelease.service.ts](./src/app/githubRelease.service.ts)
 - Der Nutzer lädt den Installer nur herunter, installiert wird manuell.
 
-## 4. Build und Release
+## 5. Build und Release
 
 - **GitHub-Workflow** baut bei Tags `v*` (oder manuell) macOS (arm64) und Windows (x64) und erstellt ein Release. Er prüft, dass der Tag zur `package.json`-Version passt: [.github/workflows/release.yml](./.github/workflows/release.yml)
 - **Nur Apple Silicon** (kein Universal-Build). Skriptnamen angepasst: [scripts/prepare-release-packages.mjs](./scripts/prepare-release-packages.mjs)
@@ -46,27 +62,31 @@ Hinweise:
 - Die Windows-App ist **nicht signiert**. Smart App Control blockiert sie deshalb.
 
 
-## 5. Talk-Fenster: Anpassungen und Zusatzfunktionen
+## 6. Talk-Fenster: Anpassungen und Zusatzfunktionen
 
-Die eingebaute Talk-Weboberfläche (`node_modules/@nextcloud/talk`) bleibt unverändert. Alle Anpassungen werden im Renderer darübergelegt.
+Die eingebaute Talk-Weboberfläche (`node_modules/@nextcloud/talk`) bleibt unverändert. Anpassungen erfolgen im Renderer; einzelne Talk-Komponenten werden beim Build durch lokale Varianten ersetzt.
 
 | Funktion | Wo |
 |---|---|
 | Eigene CSS-Regeln für das Talk-Fenster (Titelleiste „NX3 ⬢ Talk“, Statusringe an Avataren, Hervorhebung von Konversationen mit markiertem Zähler, schwebende „Hand gehoben“-Kacheln im Anruf, Mikrofon-durchgestrichen-Anzeige, Markdown-Toolbar-Stile) | [.overrides/talk.custom.css](./.overrides/talk.custom.css), eingebunden in [src/talk/renderer/talk.main.ts](./src/talk/renderer/talk.main.ts) |
 | Während eines Anrufs öffnen Klicks auf eine Konversation ein neues Fenster, ein Klick auf die aktive Konversation schaltet die Chat-Seitenleiste um | [src/talk/renderer/nx3Customizations.ts](./src/talk/renderer/nx3Customizations.ts) |
+| Kachel- und Sprecheransicht direkt über Icons auswählen; die Mehrsprecheransicht entfällt und gespeicherte Mehrsprecher-Einstellungen werden zurückgesetzt | [src/talk/renderer/CallView/BottomBar.vue](./src/talk/renderer/CallView/BottomBar.vue), [webpack.renderer.config.js](./webpack.renderer.config.js) |
+| Mikrofonstatus an Teilnehmerkacheln anzeigen; die Videoanzeige entfällt | [src/talk/renderer/CallView/VideoBottomBar.vue](./src/talk/renderer/CallView/VideoBottomBar.vue), [webpack.renderer.config.js](./webpack.renderer.config.js) |
+| Eigene Chat- und Anruftöne in den Desktop-Einstellungen auswählen, vorhören und zurücksetzen. Unterstützt werden OGG, MP3 und WAV; die Dateien werden ins App-Datenverzeichnis kopiert | [src/talk/renderer/Settings/components/UiCustomSound.vue](./src/talk/renderer/Settings/components/UiCustomSound.vue), [src/app/customSounds.ts](./src/app/customSounds.ts), [src/shared/sounds.ts](./src/shared/sounds.ts) |
+| Bei erkanntem Serverausfall oder Wartungsmodus wird die Talk-Oberfläche ausgegraut und gesperrt; die Erreichbarkeit wird automatisch erneut geprüft | [src/talk/renderer/useServerAvailability.ts](./src/talk/renderer/useServerAvailability.ts), [src/talk/renderer/TalkDesktop.vue](./src/talk/renderer/TalkDesktop.vue) |
 | Markdown-Toolbar über dem Nachrichtenfeld | [src/talk/renderer/markdownToolbar.ts](./src/talk/renderer/markdownToolbar.ts) |
 | Dev-Modus: App beendet sich bei `SIGINT`/`SIGTERM`/`SIGHUP` | [src/app/nx3.dev.ts](./src/app/nx3.dev.ts), eingebunden in [src/main.js](./src/main.js) |
 | Nextcloud-Server-Styles (v35) als Theming-Grundlage | [.overrides/styles/35/](./.overrides/styles/35) |
 
 Hinweis: Die Statusringe in der CSS-Datei hängen an den deutschen `aria-label`-Texten („Benutzerstatus: Online“ usw.) und funktionieren nur mit deutscher Oberfläche.
 
-## 6. Bekannte Einschränkungen
+## 7. Bekannte Einschränkungen
 
 - Die macOS-Stimmisolierung lässt sich nicht aus der App erzwingen. In Talk Rausch-/Echo-/Verstärkungsoptionen testen, im Kontrollzentrum den Mikrofonmodus wählen.
 - Es gibt keine eigene Datenschutz- oder Hilfeseite. `helpUrl` und `privacyUrl` zeigen weiter auf nextcloud.com.
 
-## 7. Upstream aktualisieren
+## 8. Upstream aktualisieren
 
 1. Upstream-Remote hinzufügen und mergen: `git remote add upstream https://github.com/nextcloud/talk-desktop && git fetch upstream && git merge upstream/main`
-2. Konflikte besonders in `package.json`, `forge.config.js`, `src/main.js`, `src/talk/renderer/talk.main.ts`, `src/authentication/renderer/AuthenticationApp.vue` und `src/app/githubRelease.service.ts` prüfen.
+2. Konflikte besonders in `package.json`, `forge.config.js`, `webpack.renderer.config.js`, `src/main.js`, `src/talk/renderer/talk.main.ts`, `src/authentication/renderer/AuthenticationApp.vue` und `src/app/githubRelease.service.ts` prüfen. Die lokalen Komponenten unter `src/talk/renderer/CallView/` mit der eingebundenen Talk-Version abgleichen.
 3. Version in `package.json` nur anheben, nie unter die Mindestversion des Servers setzen.
