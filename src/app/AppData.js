@@ -16,6 +16,7 @@
  */
 
 export class AppData {
+	/** @type {string|null} */
 	serverUrl = null
 	userMetadata = null
 	/**
