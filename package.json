@@ -131,7 +131,8 @@
     "electron-winstaller": true,
     "esbuild": true,
     "sharp": true,
-    "macos-alias": true
+    "macos-alias": true,
+    "fs-xattr@0.3.1": true
   },
   "desktopName": "net.nx3-ds.talk.desktop",
   "productName": "NX3 Talk"
